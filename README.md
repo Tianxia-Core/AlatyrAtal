@@ -4,7 +4,9 @@
 [![Release](https://img.shields.io/badge/release-v1.0.0-00f59b)](https://github.com/Tianxia-Core/AlatyrAtal/releases/tag/v1.0.0)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-22d3ee)](LICENSE)
 [![Unit of Ndimmôrwyn](https://img.shields.io/badge/Organism-Ndimm%C3%B4rwyn-f59e0b)](https://github.com/Tianxia-Core/Ndimmorwyn)
-[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-alatyratal-788q8y?v=83af3f747ded0d1775d8a606f650ec4b)](https://m8ven.ai/mcp/tianxia-core-alatyratal-788q8y?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-jivascriptocle-pua89n)](https://m8ven.ai/mcp/tianxia-core-jivascriptocle-pua89n?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-gitgate-q6y377)](https://m8ven.ai/mcp/tianxia-core-gitgate-q6y377?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-build-law-fgvjsa)](https://m8ven.ai/mcp/tianxia-core-build-law-fgvjsa?s=readme)
 
 **`AlatyrAtal` (`alatyratal` · `$ALTR` / `$ALAT`)** is the open-source (`Apache-2.0`) **Proof-of-Quality-Adjusted-Inference Clearinghouse, 4-Stratum Omni-Lattice Oracular Verifier, and Dual-Token (`EFEMERA` → `ETAMANGA`) LLM-to-Crypto-to-Fiat Conversion Engine** operating as a sovereign unit of **[`Ndimmôrwyn`](https://github.com/Tianxia-Core/Ndimmorwyn)** (**RASA-X-MACHINA** · `tianxiaOS`).
 
