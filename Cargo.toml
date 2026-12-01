@@ -1,7 +1,7 @@
 # ffp: FFP-ALATYRATAL-CARGO declarative toml
 [package]
 name = "alatyratal"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["Collins Takem <coltak@rasaxmachina.com>"]

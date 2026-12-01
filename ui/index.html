@@ -43,16 +43,21 @@
     .badge { display: inline-block; font-family: monospace; font-size: 0.76rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(0,245,155,0.12); color: var(--accent); margin-top: 0.6rem; }
     .badge.halt { background: rgba(239,68,68,0.18); color: #f87171; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 0.5rem; }
+    caption { text-align: left; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.45rem; }
     th, td { text-align: left; padding: 0.55rem; border-bottom: 1px solid var(--border); }
     th { color: var(--cyan); font-size: 0.76rem; text-transform: uppercase; }
     footer { margin-top: 2rem; font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
     a { color: var(--accent); text-decoration: none; }
+    :where(a:any-link, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .mcp-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin-top: 0.6rem; }
+    .mcp-item { background: #0b0d11; border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; }
+    .mcp-item p { font-size: 0.84rem; color: var(--muted); margin-top: 0.35rem; }
   </style>
 </head>
 <body>
   <main class="wrap">
     <header>
-      <p class="eyebrow">Unit of Ndimmôrwyn · Alatyr (Spark) → 4-Stratum Oracle → Atal (Nsibidi Inscription)</p>
+      <p class="eyebrow">Unit of Ndimmôrwyn · v1.1.0 · Alatyr (Spark) → 4-Stratum Oracle → Atal (Nsibidi Inscription)</p>
       <h1>AlatyrAtal Sovereign Clearinghouse Workbench</h1>
       <p class="sub">Cryptographically attested Proof-of-Quality-Adjusted-Inference clearinghouse converting verified AI compute into dual-token Burn-Mint Equilibrium (<code>EFEMERA</code> velocity on Base/Solana → <code>30.0%</code> <code>ETAMANGA</code> reserve locks on Substrate) and EU MiCA Title II compliant <code>EUR</code> CASP settlement.</p>
     </header>
@@ -113,8 +118,9 @@
     <section class="card">
       <h2>3. Counterintuitive Architecture Matrix (Why AlatyrAtal Outperforms Naive DePIN Billing)</h2>
       <table>
+        <caption>AlatyrAtal 4-layer clearinghouse architecture summary</caption>
         <thead>
-          <tr><th>Layer</th><th>Mythological Function</th><th>Counterintuitive Engineering Mechanism</th></tr>
+          <tr><th scope="col">Layer</th><th scope="col">Mythological Function</th><th scope="col">Counterintuitive Engineering Mechanism</th></tr>
         </thead>
         <tbody>
           <tr><td><strong>Alatyr</strong></td><td>Slavic Spark of Svarog's Hammer</td><td>Rewards <strong>AK-Zip + EGO compression</strong> rather than verbose token exhaust.</td></tr>
@@ -125,8 +131,23 @@
       </table>
     </section>
 
+    <section class="card" aria-labelledby="mcp-trust-heading" style="margin-top: 1.35rem;">
+      <h2 id="mcp-trust-heading">4. Verified MCP Server (<code>alatyratal mcp-stdio</code>) &amp; M8ven Trust Attestation</h2>
+      <p class="sub">Audited live via <a href="https://m8ven.ai/mcp/tianxia-core/alatyratal" rel="noopener noreferrer">M8ven Verified Publisher (<code>rasaxmachina.com</code>)</a>. Both tools declare explicit read-only, non-destructive, idempotent, closed-world MCP hints.</p>
+      <ul class="mcp-list">
+        <li class="mcp-item">
+          <code>alatyratal_clear_inference</code>
+          <p>Deterministic EUR clearinghouse simulator (<code>readOnlyHint: true</code>, <code>destructiveHint: false</code>, <code>idempotentHint: true</code>, <code>openWorldHint: false</code>).</p>
+        </li>
+        <li class="mcp-item">
+          <code>alatyratal_economics</code>
+          <p>Years 1–3 Conservative/Base/Optimistic EUR tokenomics &amp; 30% ETAMANGA burn projector (<code>readOnlyHint: true</code>, <code>idempotentHint: true</code>).</p>
+        </li>
+      </ul>
+    </section>
+
     <footer>
-      <span>Open-Source Apache-2.0 · <a href="https://github.com/Tianxia-Core/AlatyrAtal">Tianxia-Core/AlatyrAtal</a></span>
+      <span>Open-Source Apache-2.0 · v1.1.0 · <a href="https://github.com/Tianxia-Core/AlatyrAtal">Tianxia-Core/AlatyrAtal</a> · <a href="https://m8ven.ai/mcp/tianxia-core/alatyratal">M8ven Trust Index</a></span>
       <span>Parent Organism: <a href="https://github.com/Tianxia-Core/Ndimmorwyn">Ndimmôrwyn</a> · <a href="https://github.com/Tianxia-Core/Jivascriptocle">Jivascriptocle</a> · <a href="https://github.com/Tianxia-Core/Tetraledger">Tetraledger</a> · <a href="https://rasaxmachina.com">rasaxmachina.com</a></span>
     </footer>
   </main>

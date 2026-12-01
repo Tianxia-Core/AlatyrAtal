@@ -153,3 +153,110 @@ fn test_atal_dual_token_bme_erc2981_mica_firewall_and_korvai_batch() {
     assert_eq!(econ_usd.len(), 3);
     assert_eq!(econ_usd[1].year3_revenue, 17_700_000.0);
 }
+
+fn run_mcp_stdio_session(lines: &[&str]) -> Vec<serde_json::Value> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_alatyratal"))
+        .arg("mcp-stdio")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn alatyratal mcp-stdio");
+
+    if let Some(mut stdin) = child.stdin.take() {
+        for line in lines {
+            writeln!(stdin, "{line}").expect("write json-rpc line");
+        }
+    }
+
+    let output = child.wait_with_output().expect("wait alatyratal mcp-stdio");
+    assert!(
+        output.status.success(),
+        "alatyratal mcp-stdio failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).expect("valid json-rpc response"))
+        .collect()
+}
+
+#[test]
+fn test_mcp_stdio_tools_list_declares_all_four_boolean_hints() {
+    let responses = run_mcp_stdio_session(&[
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test-suite","version":"1.1.0"}}}"#,
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}"#,
+        r#"{"jsonrpc":"2.0","id":2,"method":"ping","params":{}}"#,
+        r#"{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}"#,
+    ]);
+
+    assert_eq!(responses.len(), 3);
+    assert_eq!(responses[0]["id"], 1);
+    assert_eq!(responses[0]["result"]["protocolVersion"], "2025-03-26");
+    assert_eq!(responses[0]["result"]["serverInfo"]["name"], "alatyratal");
+
+    assert_eq!(responses[1]["id"], 2);
+    assert!(responses[1]["result"].is_object());
+
+    let tools = responses[2]["result"]["tools"]
+        .as_array()
+        .expect("tools array");
+    assert_eq!(tools.len(), 2);
+
+    let names: Vec<&str> = tools
+        .iter()
+        .filter_map(|t| t["name"].as_str())
+        .collect();
+    assert!(names.contains(&"alatyratal_clear_inference"));
+    assert!(names.contains(&"alatyratal_economics"));
+
+    for tool in tools {
+        assert_eq!(tool["inputSchema"]["additionalProperties"], false);
+        let ann = &tool["annotations"];
+        assert_eq!(ann["readOnlyHint"].as_bool(), Some(true));
+        assert_eq!(ann["destructiveHint"].as_bool(), Some(false));
+        assert_eq!(ann["idempotentHint"].as_bool(), Some(true));
+        assert_eq!(ann["openWorldHint"].as_bool(), Some(false));
+    }
+}
+
+#[test]
+fn test_mcp_stdio_tools_call_deterministic_idempotency_and_error_resilience() {
+    let responses = run_mcp_stdio_session(&[
+        r#"{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"alatyratal_clear_inference","arguments":{"eur":0.25,"raw_tokens":500,"compressed_tokens":2,"cr":1.42}}}"#,
+        r#"{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"alatyratal_clear_inference","arguments":{"eur":0.25,"raw_tokens":500,"compressed_tokens":2,"cr":1.42}}}"#,
+        r#"{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"alatyratal_economics","arguments":{"currency":"EUR"}}}"#,
+        r#"{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"alatyratal_economics","arguments":{"currency":"EUR"}}}"#,
+        r#"{bad"#,
+        r#"{"jsonrpc":"2.0","id":14,"method":"unknown/method","params":{}}"#,
+        r#"{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"nonexistent_tool","arguments":{}}}"#,
+    ]);
+
+    assert_eq!(responses.len(), 7);
+
+    // Deterministic idempotency for alatyratal_clear_inference
+    assert_eq!(responses[0]["result"]["isError"], false);
+    assert_eq!(responses[0]["result"], responses[1]["result"]);
+    let clear_text = responses[0]["result"]["content"][0]["text"]
+        .as_str()
+        .expect("clear text");
+    assert!(clear_text.contains("deterministic_readonly_simulation"));
+
+    // Deterministic idempotency for alatyratal_economics
+    assert_eq!(responses[2]["result"]["isError"], false);
+    assert_eq!(responses[2]["result"], responses[3]["result"]);
+    let econ_text = responses[2]["result"]["content"][0]["text"]
+        .as_str()
+        .expect("econ text");
+    assert!(econ_text.contains("EUR"));
+
+    // JSON-RPC error resilience: -32700 Parse error, -32601 Method not found, isError: true
+    assert_eq!(responses[4]["error"]["code"], -32700);
+    assert_eq!(responses[5]["error"]["code"], -32601);
+    assert_eq!(responses[6]["result"]["isError"], true);
+}

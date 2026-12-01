@@ -12,7 +12,7 @@
         in {
           default = pkgs.rustPlatform.buildRustPackage {
             pname = "alatyratal";
-            version = "1.0.0";
+            version = "1.1.0";
             src = self;
             cargoLock.lockFile = ./Cargo.lock;
           };

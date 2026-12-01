@@ -1,14 +1,12 @@
 # AlatyrAtal (`Tianxia-Core/AlatyrAtal`)
 
 [![CI](https://github.com/Tianxia-Core/AlatyrAtal/actions/workflows/ci.yml/badge.svg)](https://github.com/Tianxia-Core/AlatyrAtal/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v1.0.0-00f59b)](https://github.com/Tianxia-Core/AlatyrAtal/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-00f59b)](https://github.com/Tianxia-Core/AlatyrAtal/releases/tag/v1.1.0)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-22d3ee)](LICENSE)
 [![Unit of Ndimmôrwyn](https://img.shields.io/badge/Organism-Ndimm%C3%B4rwyn-f59e0b)](https://github.com/Tianxia-Core/Ndimmorwyn)
-[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-jivascriptocle-pua89n)](https://m8ven.ai/mcp/tianxia-core-jivascriptocle-pua89n?s=readme)
-[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-gitgate-q6y377)](https://m8ven.ai/mcp/tianxia-core-gitgate-q6y377?s=readme)
-[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core-build-law-fgvjsa)](https://m8ven.ai/mcp/tianxia-core-build-law-fgvjsa?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/tianxia-core/alatyratal)](https://m8ven.ai/mcp/tianxia-core/alatyratal?s=readme)
 
-**`AlatyrAtal` (`alatyratal` · `$ALTR` / `$ALAT`)** is the open-source (`Apache-2.0`) **Proof-of-Quality-Adjusted-Inference Clearinghouse, 4-Stratum Omni-Lattice Oracular Verifier, and Dual-Token (`EFEMERA` → `ETAMANGA`) LLM-to-Crypto-to-Fiat Conversion Engine** operating as a sovereign unit of **[`Ndimmôrwyn`](https://github.com/Tianxia-Core/Ndimmorwyn)** (**RASA-X-MACHINA** · `tianxiaOS`).
+**`AlatyrAtal` (`alatyratal` · `ALTR` / `ALAT`)** is the open-source (`Apache-2.0`) **Proof-of-Quality-Adjusted-Inference Clearinghouse, 4-Stratum Omni-Lattice Oracular Verifier, and Dual-Token (`EFEMERA` → `ETAMANGA`) LLM-to-Crypto-to-Fiat Conversion Engine** operating as a sovereign unit of **[`Ndimmôrwyn`](https://github.com/Tianxia-Core/Ndimmorwyn)** (**RASA-X-MACHINA** · `tianxiaOS`).
 
 > **Etymological & Execution Chiasmus (`Afro-Celtic :: Slavic-Afro`):** Pairs **`Ndimmôrwyn`** (*Manyu* `Ndim` fluid spirit + *Welsh* `môrwyn` unrefined ore) with **`AlatyrAtal`** (*Slavic* `Alatyr` primordial spark of Svarog's hammer → *Manyu* `Atal` volcanic basalt monolith inscribed in immutable `Nsibidi` glyphs), bookending the entire architecture in Manyu roots while following exact execution causality (**Spark → Verification → Inscription**).
 
@@ -29,7 +27,7 @@
 ## 🏛️ Governed by [`Build Law`](https://github.com/Tianxia-Core/Build-Law) — Clean-Room Public Edition & Stakeholder Pathways
 
 This repository ships as a **`PUBLIC_CLEANROOM_SEED` Edition** under **[`Build Law`](https://github.com/Tianxia-Core/Build-Law)**—containing zero pre-populated personal data, zero embedded secrets, and deterministic `init-clean` bootstrapping (`nimbus2 init-clean` / `build-law init-clean`) so every adopter starts with a fresh, sovereign workspace of their own:
-- **Developers & AI Builders:** Combine **[`FC-Estimator`](https://github.com/Tianxia-Core/FC-Estimator)** (`95%` accurate pre-build sizing), **[`Build Law`](https://github.com/Tianxia-Core/Build-Law)** (`5.0×–8.8×` token efficiency across 20+ IDEs/agents), and **[`nimbus²`](https://github.com/Tianxia-Core/nimbus2)** (`nimbus2 ship` + `$0.00` 14-Gate PR review).
+- **Developers & AI Builders:** Combine **[`FC-Estimator`](https://github.com/Tianxia-Core/FC-Estimator)** (`95%` accurate pre-build sizing), **[`Build Law`](https://github.com/Tianxia-Core/Build-Law)** (`5.0×–8.8×` token efficiency across 20+ IDEs/agents), and **[`nimbus²`](https://github.com/Tianxia-Core/nimbus2)** (`nimbus2 ship` + `€0.00` 14-Gate PR review).
 - **CTOs & B2B Engineering Leaders:** Need similar `Rust`/`Go`/`Nix`/Security/FinOps rigor applied to your infrastructure? Scope a fixed-price **72-Hour `VRTTI` Architecture Sprint** at **[vrtti.rasaxmachina.com](https://vrtti.rasaxmachina.com)**.
 - **Investors, Researchers, Press & Executive Hiring Committees:** Inspect cryptographic release proofs across **[`@Tianxia-Core`](https://github.com/Tianxia-Core)**, press assets in **[`@Tianxia-Presence/brand-kit`](https://github.com/Tianxia-Presence/brand-kit)**, commercial suites in **[`@Tianxia-Revenues`](https://github.com/Tianxia-Revenues)**, and founder dossier at **[rasaxmachina.com/collins](https://rasaxmachina.com/collins)**.
 
@@ -40,7 +38,7 @@ Every tool in the **RASA-X-MACHINA** ecosystem is standalone (`0` lock-in bloat)
 | Lifecycle Layer | Companion Tool(s) | How They Work Together |
 | :--- | :--- | :--- |
 | **Pre-Build Sizing & FinOps** | **[`FC-Estimator`](https://github.com/Tianxia-Core/FC-Estimator)** (`MIT`) | Sizes `ceil(FC / 8)` microservice bounds, active build minutes (`95.0%` accuracy) & `8.8×` EUR token savings before coding. |
-| **Constitutional Governance** | **[`Build Law`](https://github.com/Tianxia-Core/Build-Law)** (`MIT`) | Embeds the 4-Pillar, 14-Gate rules & `< 5 ms` `$0.00` static verifier across Claude, Cursor, VS Code, OpenCode & MCP. |
+| **Constitutional Governance** | **[`Build Law`](https://github.com/Tianxia-Core/Build-Law)** (`MIT`) | Embeds the 4-Pillar, 14-Gate rules & `< 5 ms` `€0.00` static verifier across Claude, Cursor, VS Code, OpenCode & MCP. |
 | **Executive Build, PR & Proxy Manager** | **[`nimbus²`](https://github.com/Tianxia-Core/nimbus2)** (`MPL-2.0`) & **[`GitGate`](https://github.com/Tianxia-Core/GitGate)** (`MIT`) | Runs `gitgate` / `nimbus2 ship`, zero-token 14-Gate `review-diff`, `init-clean` zero-PII seeding & high-concurrency TLS 1.3 proxy routing. |
 | **Polyglot Wire Contracts** | **[`Jivascriptocle`](https://github.com/Tianxia-Core/Jivascriptocle)** (`Apache-2.0`) | Compiles single `.jiva` contracts into synchronized `Rust`, `Zig`, `OCaml`, `TypeScript`, `Nix` & compact `TOON` schemas. |
 | **DevSecOps & Secret Enclave** | **[`AegisScan`](https://github.com/Tianxia-Core/AegisScan)** & **[`AetherVault`](https://github.com/Tianxia-Core/AetherVault)** (`MIT`) | 8-domain static supply-chain/prompt-injection scanner paired with `AES-256-GCM` `chmod 0600` runtime secret custody. |
@@ -79,4 +77,26 @@ alatyratal mica-audit
 # 5. Inspect 5-node RASOOM-NKG 16-bit Nsibidi + Konnakol [3,2] TDMA schedule & 3-Year Economics
 alatyratal edge-konnakol --nodes 5 --spike 50
 alatyratal economics --currency EUR
+```
+
+---
+
+## 🔌 Model Context Protocol (MCP) Server & Verified Tools
+
+`alatyratal mcp-stdio` exposes a deterministic, zero-network, read-only JSON-RPC 2.0 MCP server (`protocolVersion`: `2025-03-26` / `2024-11-05`) tracked on the **[M8ven Trust Index](https://m8ven.ai/mcp/tianxia-core/alatyratal)** (`rasaxmachina.com` Verified Publisher).
+
+| Tool Name | Purpose & Mechanism | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `alatyratal_clear_inference` | Evaluates `eur`, `raw_tokens`, `compressed_tokens`, and `cr` through Alatyr (`AK-Zip`/`EGO`), 4-Stratum Omni-Lattice Oracle, and Atal (`EFEMERA` → `ETAMANGA` BME + MiCA Title II) in `EUR` without mutating external state. | `true` | `false` | `true` | `false` |
+| `alatyratal_economics` | Computes deterministic Years 1–3 Conservative, Base, and Optimistic commercialization & `30%` `ETAMANGA` reserve-burn projections (`currency`, default `EUR`). | `true` | `false` | `true` | `false` |
+
+```json
+{
+  "mcpServers": {
+    "alatyratal": {
+      "command": "alatyratal",
+      "args": ["mcp-stdio"]
+    }
+  }
+}
 ```

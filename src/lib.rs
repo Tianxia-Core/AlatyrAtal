@@ -1,5 +1,5 @@
 // ffp: FFP-ALATYRATAL-LIB compute-kernel rust
-//! # AlatyrAtal (`alatyratal` · `$ALTR` / `$ALAT`)
+//! # AlatyrAtal (`alatyratal` · `ALTR` / `ALAT`)
 //!
 //! Cryptographically Attested Proof-of-Quality-Adjusted-Inference Clearinghouse,
 //! 4-Stratum Omni-Lattice Oracular Verifier, and Dual-Token (`EFEMERA` → `ETAMANGA`)

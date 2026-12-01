@@ -1,5 +1,5 @@
 // ffp: FFP-ALATYRATAL-CLI-MCP concurrent-daemon rust
-//! `alatyratal` v1.0.0 — Sovereign CLI & Model Context Protocol (MCP) Server for
+//! `alatyratal` v1.1.0 — Sovereign CLI & Model Context Protocol (MCP) Server for
 //! `AlatyrAtal` (Unit of `Ndimmôrwyn`).
 
 use alatyratal::{
@@ -10,11 +10,11 @@ use alatyratal::{
 use serde_json::{json, Value};
 use std::env;
 use std::fs;
-use std::io::{self, BufRead};
+use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 use std::process;
 
-const VERSION: &str = "1.0.0";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn print_usage() {
     println!(
@@ -30,7 +30,7 @@ USAGE:
   alatyratal edge-konnakol [--nodes 5] [--spike 50.0]              # Use Case 5: RASOOM-NKG + Konnakol [3,2]
   alatyratal economics [--currency EUR|USD]                        # Years 1-3 Commercialization & Burn Model
   alatyratal init-clean [target-dir]                               # Bootstrap zero-PII Clean-Room seed
-  alatyratal mcp-stdio                                             # Start JSON-RPC 2.0 MCP Server ($0.00)"
+  alatyratal mcp-stdio                                             # Start JSON-RPC 2.0 MCP Server (€0.00)"
     );
 }
 
@@ -111,6 +111,173 @@ fn execute_full_pipeline(
     })
 }
 
+fn emit_jsonrpc_result(id: Value, result: Value) {
+    let mut out = io::stdout().lock();
+    let _ = writeln!(out, "{}", json!({ "jsonrpc": "2.0", "id": id, "result": result }));
+    let _ = out.flush();
+}
+
+fn emit_jsonrpc_error(id: Value, code: i64, message: &str) {
+    let mut out = io::stdout().lock();
+    let _ = writeln!(
+        out,
+        "{}",
+        json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "error": { "code": code, "message": message }
+        })
+    );
+    let _ = out.flush();
+}
+
+fn mcp_tools_list() -> Value {
+    json!({
+        "tools": [
+            {
+                "name": "alatyratal_clear_inference",
+                "title": "AlatyrAtal Inference Clearinghouse Simulator",
+                "description": "Deterministically evaluate and simulate an LLM compute or MCA clearinghouse receipt through Alatyr (AK-Zip/EGO), 4-Stratum Omni-Lattice Oracle, and Atal (EFEMERA->ETAMANGA BME + MiCA Title II) in EUR without mutating external state.",
+                "inputSchema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "eur": {
+                            "type": "number",
+                            "description": "Compute notional value in EUR (finite non-negative number, default 0.25)."
+                        },
+                        "raw_tokens": {
+                            "type": "integer",
+                            "description": "Uncompressed input+output token count (default 500)."
+                        },
+                        "compressed_tokens": {
+                            "type": "integer",
+                            "description": "AK-Zip compressed semantic token count (default 2)."
+                        },
+                        "cr": {
+                            "type": "number",
+                            "description": "Stratum-0 reserve collateralization ratio CR (default 1.42; threshold >= 1.15)."
+                        }
+                    }
+                },
+                "annotations": {
+                    "title": "AlatyrAtal Inference Clearinghouse Simulator",
+                    "readOnlyHint": true,
+                    "destructiveHint": false,
+                    "idempotentHint": true,
+                    "openWorldHint": false
+                }
+            },
+            {
+                "name": "alatyratal_economics",
+                "title": "AlatyrAtal 3-Year EUR Tokenomics Projector",
+                "description": "Compute deterministic Years 1-3 Conservative, Base, and Optimistic commercialization and 30% ETAMANGA reserve-burn projections in EUR.",
+                "inputSchema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "currency": {
+                            "type": "string",
+                            "description": "Display currency code ('EUR' recommended, default 'EUR')."
+                        }
+                    }
+                },
+                "annotations": {
+                    "title": "AlatyrAtal 3-Year EUR Tokenomics Projector",
+                    "readOnlyHint": true,
+                    "destructiveHint": false,
+                    "idempotentHint": true,
+                    "openWorldHint": false
+                }
+            }
+        ]
+    })
+}
+
+fn parse_optional_finite_f64(args: &serde_json::Map<String, Value>, key: &str, default: f64) -> Result<f64, String> {
+    match args.get(key) {
+        None | Some(Value::Null) => Ok(default),
+        Some(v) => {
+            let n = v.as_f64().ok_or_else(|| format!("Invalid params: '{key}' must be a finite number"))?;
+            if !n.is_finite() {
+                return Err(format!("Invalid params: '{key}' must be finite"));
+            }
+            Ok(n)
+        }
+    }
+}
+
+fn parse_optional_u64(args: &serde_json::Map<String, Value>, key: &str, default: u64) -> Result<u64, String> {
+    match args.get(key) {
+        None | Some(Value::Null) => Ok(default),
+        Some(v) => v
+            .as_u64()
+            .ok_or_else(|| format!("Invalid params: '{key}' must be a non-negative integer")),
+    }
+}
+
+fn handle_mcp_tools_call(req: &Value) -> Result<Value, (i64, String)> {
+    let params = req
+        .get("params")
+        .and_then(Value::as_object)
+        .ok_or_else(|| (-32602_i64, "Invalid params: 'params' must be an object".to_string()))?;
+    let tname = params
+        .get("name")
+        .and_then(Value::as_str)
+        .ok_or_else(|| (-32602_i64, "Invalid params: 'name' must be a string".to_string()))?;
+    let empty_map = serde_json::Map::new();
+    let args = match params.get("arguments") {
+        None | Some(Value::Null) => &empty_map,
+        Some(Value::Object(map)) => map,
+        Some(_) => {
+            return Err((-32602_i64, "Invalid params: 'arguments' must be an object".to_string()));
+        }
+    };
+
+    match tname {
+        "alatyratal_clear_inference" => {
+            let eur = parse_optional_finite_f64(args, "eur", 0.25).map_err(|m| (-32602_i64, m))?;
+            let raw = parse_optional_u64(args, "raw_tokens", 500).map_err(|m| (-32602_i64, m))?;
+            let comp = parse_optional_u64(args, "compressed_tokens", 2).map_err(|m| (-32602_i64, m))?;
+            let cr = parse_optional_finite_f64(args, "cr", 1.42).map_err(|m| (-32602_i64, m))?;
+            let mut payload = execute_full_pipeline("mcp-clear-01", eur, raw, comp, cr, false, true, true, -0.18, -2.45);
+            if let Some(obj) = payload.as_object_mut() {
+                obj.insert(
+                    "execution_mode".to_string(),
+                    json!("deterministic_readonly_simulation"),
+                );
+            }
+            let text = serde_json::to_string_pretty(&payload).unwrap_or_default();
+            Ok(json!({
+                "content": [{ "type": "text", "text": text }],
+                "isError": false
+            }))
+        }
+        "alatyratal_economics" => {
+            let cur = match args.get("currency") {
+                None | Some(Value::Null) => "EUR",
+                Some(Value::String(s)) => s.as_str(),
+                Some(_) => {
+                    return Err((-32602_i64, "Invalid params: 'currency' must be a string".to_string()));
+                }
+            };
+            let proj = compute_3yr_commercial_projections(0.92, cur);
+            let text = serde_json::to_string_pretty(&proj).unwrap_or_default();
+            Ok(json!({
+                "content": [{ "type": "text", "text": text }],
+                "isError": false
+            }))
+        }
+        _ => Ok(json!({
+            "content": [{
+                "type": "text",
+                "text": format!("Unknown tool '{tname}'. Expected alatyratal_clear_inference or alatyratal_economics.")
+            }],
+            "isError": true
+        })),
+    }
+}
+
 fn run_mcp_stdio() {
     let stdin = io::stdin();
     for line in stdin.lock().lines().map_while(Result::ok) {
@@ -119,62 +286,47 @@ fn run_mcp_stdio() {
             continue;
         }
         let Ok(req) = serde_json::from_str::<Value>(trimmed) else {
+            emit_jsonrpc_error(Value::Null, -32700, "Parse error");
             continue;
         };
-        let Some(id) = req.get("id").cloned() else {
+        let Some(method) = req.get("method").and_then(Value::as_str) else {
+            let err_id = req.get("id").cloned().unwrap_or(Value::Null);
+            emit_jsonrpc_error(err_id, -32600, "Invalid Request");
             continue;
         };
-        let method = req.get("method").and_then(Value::as_str).unwrap_or("");
-        let result = match method {
-            "initialize" => json!({
-                "protocolVersion": "2024-11-05",
-                "capabilities": { "tools": {} },
-                "serverInfo": { "name": "alatyratal", "version": VERSION }
-            }),
-            "tools/list" => json!({
-                "tools": [
-                    {
-                        "name": "alatyratal_clear_inference",
-                        "description": "Clear an LLM compute or MCA event through Alatyr (AK-Zip/EGO), 4-Stratum Omni-Lattice Oracle, and Atal (EFEMERA->ETAMANGA BME + MiCA Title II).",
-                        "inputSchema": {
-                            "type": "object",
-                            "properties": {
-                                "eur": { "type": "number" },
-                                "raw_tokens": { "type": "integer" },
-                                "compressed_tokens": { "type": "integer" },
-                                "cr": { "type": "number" }
-                            }
-                        }
-                    },
-                    {
-                        "name": "alatyratal_economics",
-                        "description": "Return Years 1-3 Conservative/Base/Optimistic commercialization & 30% ETAMANGA burn projections.",
-                        "inputSchema": {
-                            "type": "object",
-                            "properties": { "currency": { "type": "string" } }
-                        }
-                    }
-                ]
-            }),
-            "tools/call" => {
-                let params = req.get("params").cloned().unwrap_or(json!({}));
-                let tname = params.get("name").and_then(Value::as_str).unwrap_or("");
-                let args = params.get("arguments").cloned().unwrap_or(json!({}));
-                let payload = if tname == "alatyratal_economics" {
-                    let cur = args.get("currency").and_then(Value::as_str).unwrap_or("EUR");
-                    json!(compute_3yr_commercial_projections(0.92, cur))
-                } else {
-                    let eur = args.get("eur").and_then(Value::as_f64).unwrap_or(0.25);
-                    let raw = args.get("raw_tokens").and_then(Value::as_u64).unwrap_or(500);
-                    let comp = args.get("compressed_tokens").and_then(Value::as_u64).unwrap_or(2);
-                    let cr = args.get("cr").and_then(Value::as_f64).unwrap_or(1.42);
-                    execute_full_pipeline("mcp-clear-01", eur, raw, comp, cr, false, true, true, -0.18, -2.45)
+        let Some(id) = req.get("id").cloned().filter(|v| !v.is_null()) else {
+            // JSON-RPC 2.0 notification (e.g. notifications/initialized): no response emitted.
+            continue;
+        };
+
+        match method {
+            "initialize" => {
+                let requested = req
+                    .pointer("/params/protocolVersion")
+                    .and_then(Value::as_str)
+                    .unwrap_or("2024-11-05");
+                let negotiated = match requested {
+                    "2025-03-26" | "2024-11-05" => requested,
+                    _ => "2024-11-05",
                 };
-                json!({ "content": [{ "type": "text", "text": serde_json::to_string_pretty(&payload).unwrap_or_default() }] })
+                emit_jsonrpc_result(
+                    id,
+                    json!({
+                        "protocolVersion": negotiated,
+                        "capabilities": { "tools": { "listChanged": false } },
+                        "serverInfo": { "name": "alatyratal", "version": VERSION },
+                        "instructions": "Deterministic read-only AlatyrAtal clearinghouse and EUR tokenomics MCP server."
+                    }),
+                );
             }
-            _ => json!({}),
-        };
-        println!("{}", json!({ "jsonrpc": "2.0", "id": id, "result": result }));
+            "ping" => emit_jsonrpc_result(id, json!({})),
+            "tools/list" => emit_jsonrpc_result(id, mcp_tools_list()),
+            "tools/call" => match handle_mcp_tools_call(&req) {
+                Ok(res) => emit_jsonrpc_result(id, res),
+                Err((code, msg)) => emit_jsonrpc_error(id, code, &msg),
+            },
+            other => emit_jsonrpc_error(id, -32601, &format!("Method not found: {other}")),
+        }
     }
 }
 
